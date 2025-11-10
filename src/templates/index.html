@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chatbot</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .main-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 300px;
+      background: #fff;
+      border-right: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid #e0e0e0;
+      background: #2a3b5d;
+      color: white;
+    }
+
+    .user-info {
+      padding: 15px 20px;
+      border-bottom: 1px solid #e0e0e0;
+      background: #f8f9fa;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #2a3b5d;
+      margin-bottom: 4px;
+    }
+
+    .history-tab {
+      padding: 15px 20px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e0e0e0;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-weight: 500;
+      color: #2a3b5d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-tab.active {
+      background: #2a3b5d;
+      color: white;
+    }
+
+    .clear-history-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+
+    .clear-history-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .history-content {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 12px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .history-item:hover {
+      background: #f8f9fa;
+    }
+
+    .history-item .question {
+      font-weight: 500;
+      color: #2a3b5d;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-item .timestamp {
+      font-size: 0.8rem;
+      color: #6c757d;
+    }
+
+    .chatbot-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .chat-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      background: #fff;
+    }
+
+    .chat-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #2a3b5d;
+      margin: 0;
+    }
+
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 24px;
+    }
+
+    .chat-bubble {
+      background: #e9f0fa;
+      color: #2a3b5d;
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 18px;
+      margin-bottom: 10px;
+      max-width: 80%;
+      word-break: break-word;
+    }
+
+    .chat-bubble.user {
+      background: #d1e7dd;
+      color: #1b4332;
+      align-self: flex-end;
+      border-radius: 16px 16px 16px 4px;
+      margin-left: auto;
+    }
+
+    .chat-bubble.bot {
+      align-self: flex-start;
+    }
+
+    .chat-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-form input[type='text'] {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #b0b8c1;
+      font-size: 1rem;
+    }
+
+    .chat-form input[type='file'] {
+      font-size: 0.95rem;
+    }
+
+    .chat-form button {
+      background: #2a3b5d;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 0;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .chat-form button:hover {
+      background: #1b233a;
+    }
+
+    .empty-history {
+      padding: 40px 20px;
+      text-align: center;
+      color: #6c757d;
+      font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 250px;
+      }
+
+      .chat-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">Chatbot</h2>
+      </div>
+      <div class="user-info">
+        <div class="user-name">Guest User</div>
+        <div class="user-details">Welcome to Chatbot</div>
+      </div>
+      <div class="history-tab active" onclick="showHistory()">
+        <span>📋 Search History</span>
+        <button class="clear-history-btn" onclick="clearHistory(event)" title="Clear History">🗑️</button>
+      </div>
+      <div class="history-content" id="history-content"></div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="chatbot-container">
+      <div class="chat-header">
+        <h1 class="chat-title">Chatbot</h1>
+      </div>
+      <div class="chat-main">
+        <div class="chat-history" id="chat-history"></div>
+        <form class="chat-form" id="ask-form" enctype="multipart/form-data">
+          <input type="text" id="user_query" name="user_query" placeholder="Type your question..." required autocomplete="off" />
+          <input type="file" id="pdf_file" name="pdf_file" accept="application/pdf" />
+          <button type="submit">Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatHistory = document.getElementById('chat-history');
+    const askForm = document.getElementById('ask-form');
+    const historyContent = document.getElementById('history-content');
+    let chats = [];
+    let searchHistory = [];
+
+    function renderChats() {
+      chatHistory.innerHTML = '';
+      chats.forEach(chat => {
+        const userBubble = document.createElement('div');
+        userBubble.className = 'chat-bubble user';
+        userBubble.innerText = chat.question;
+        chatHistory.appendChild(userBubble);
+
+        const botBubble = document.createElement('div');
+        botBubble.className = 'chat-bubble bot';
+        botBubble.innerText = chat.answer;
+        chatHistory.appendChild(botBubble);
+      });
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+    }
+
+    function renderHistory() {
+      historyContent.innerHTML = '';
+      if (searchHistory.length === 0) {
+        historyContent.innerHTML = '<div class="empty-history">No search history yet</div>';
+        return;
+      }
+
+      searchHistory.forEach((item, index) => {
+        const historyItem = document.createElement('div');
+        historyItem.className = 'history-item';
+        historyItem.onclick = () => loadHistoryItem(index);
+
+        const question = document.createElement('div');
+        question.className = 'question';
+        question.innerText = item.question;
+
+        const timestamp = document.createElement('div');
+        timestamp.className = 'timestamp';
+        timestamp.innerText = new Date(item.timestamp).toLocaleString();
+
+        historyItem.appendChild(question);
+        historyItem.appendChild(timestamp);
+        historyContent.appendChild(historyItem);
+      });
+    }
+
+    function loadHistoryItem(index) {
+      const item = searchHistory[index];
+      chats = [{ question: item.question, answer: item.answer }];
+      renderChats();
+    }
+
+    async function loadHistoryFromServer() {
+      try {
+        const response = await fetch('/history');
+        const data = await response.json();
+        searchHistory = data;
+        renderHistory();
+      } catch (error) {
+        console.error('Error loading history:', error);
+      }
+    }
+
+    async function clearHistory(event) {
+      event.stopPropagation();
+      if (confirm('Are you sure you want to clear all search history?')) {
+        try {
+          const response = await fetch('/history', { method: 'DELETE' });
+          const data = await response.json();
+          searchHistory = [];
+          renderHistory();
+          alert('History cleared successfully');
+        } catch (error) {
+          console.error('Error clearing history:', error);
+          alert('Error clearing history');
+        }
+      }
+    }
+
+    askForm.onsubmit = async function (e) {
+      e.preventDefault();
+      const formData = new FormData(askForm);
+      const userQuery = formData.get('user_query');
+      if (!userQuery) return;
+
+      chats.push({ question: userQuery, answer: '...' });
+      renderChats();
+
+      const response = await fetch('/ask', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+
+      const finalAnswer = data.final_answer || data.error;
+      chats[chats.length - 1].answer = finalAnswer;
+
+      loadHistoryFromServer();
+      renderChats();
+
+      askForm.reset();
+      document.getElementById('user_query').focus();
+    };
+
+    // Initialize
+    window.onload = () => {
+      loadHistoryFromServer();
+    };
+  </script>
+</body>
+</html>
