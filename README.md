@@ -1,4 +1,4 @@
-# Wesco Medicaid Chatbot
+# Chatbot
 
 A Flask-based web application that provides a chatbot interface for Medicaid documentation assistance using RAG (Retrieval-Augmented Generation) technology.
 
@@ -21,10 +21,7 @@ A Flask-based web application that provides a chatbot interface for Medicaid doc
 
 ### 1. Clone or Download the Project
 
-```bash
-git clone <repository-url>
-cd WescoChatbot
-```
+
 
 ### 2. Install Dependencies
 
@@ -70,25 +67,18 @@ The application will be available at: http://localhost:5000
 # Flask Configuration
 SECRET_KEY=your-secret-key-here
 
-# Active Directory Configuration
-AD_SERVER=ldap://your-domain-controller.com
-AD_DOMAIN=Wesco.local
-AD_BASE_DN=DC=Wesco,DC=local
-AD_USER_DN=OU=SBSUsers,OU=Users,OU=MyBusiness,DC=Wesco,DC=local
+
 
 # OpenAI Configuration
 OPENAI_API_KEY=your-openai-api-key-here
 
-# Optional: Specific groups that are allowed to access the application
-AD_ALLOWED_GROUPS=
-```
+
 
 ### Development Mode
 
 For development and testing, the application includes a development authentication mode:
 
-- **Username**: `admin`
-- **Password**: `admin`
+
 
 This mode is automatically activated when AD_SERVER is set to the default value.
 
